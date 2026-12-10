@@ -1,0 +1,39 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --font-serif: "Instrument Serif", Georgia, serif;
+    --font-sans: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  }
+
+  body {
+    font-family: var(--font-sans);
+    background-color: #F7F4EE;
+    color: #141413;
+  }
+}
+
+.font-editorial {
+  font-family: var(--font-serif);
+}
+
+.font-mono-num {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+@keyframes flashHighlight {
+  0% {
+    background-color: #FEF3C7;
+    box-shadow: 0 0 0 2px #92400E;
+  }
+  100% {
+    background-color: #FFFBEB;
+    box-shadow: 0 0 0 1px #D97706;
+  }
+}
+
+.citation-flash {
+  animation: flashHighlight 0.9s ease-out forwards;
+}
