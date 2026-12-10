@@ -11,9 +11,9 @@ export const BeforeAfterDiffBar: React.FC<BeforeAfterDiffBarProps> = ({ runDelta
 
   const isZeroShift = runDelta.delta_pct === 0;
   const containerClass = isZeroShift
-    ? 'border-[#14532D]/35 bg-[#ECFDF5]'
-    : 'border-[#92400E]/40 bg-[#FFFBEB]';
-  const accentText = isZeroShift ? 'text-[#14532D]' : 'text-[#92400E]';
+    ? 'border-[#287A68]/35 bg-[#EFF8F3]'
+    : 'border-[#8B5B1B]/40 bg-[#FFFBEB]';
+  const accentText = isZeroShift ? 'text-[#287A68]' : 'text-[#8B5B1B]';
 
   return (
     <section className={`border px-4 py-3 ${containerClass}`}>
@@ -29,7 +29,7 @@ export const BeforeAfterDiffBar: React.FC<BeforeAfterDiffBarProps> = ({ runDelta
               <span className={`font-bold uppercase tracking-wider ${accentText}`}>
                 Before vs After Live Shock Diff:
               </span>
-              <span className="font-mono-num font-bold text-[#141413]">
+              <span className="font-mono-num font-bold text-[#10263F]">
                 Posterior {runDelta.previous_probability_pct}% {'->'} {runDelta.current_probability_pct}% (
                 {runDelta.delta_pct >= 0 ? '+' : ''}
                 {runDelta.delta_pct}%)
@@ -38,22 +38,22 @@ export const BeforeAfterDiffBar: React.FC<BeforeAfterDiffBarProps> = ({ runDelta
                 runDelta.previous_var_95_pct !== undefined &&
                 runDelta.current_var_95_pct !== null &&
                 runDelta.current_var_95_pct !== undefined && (
-                  <span className="font-mono-num border-l border-[#E2DDD3] pl-2 text-[#52504B]">
+                  <span className="font-mono-num border-l border-[#E2E8F0] pl-2 text-[#64748B]">
                     95% VaR: {runDelta.previous_var_95_pct.toFixed(2)}% {'->'} {runDelta.current_var_95_pct.toFixed(2)}%
                   </span>
                 )}
             </div>
-            <p className="mt-0.5 text-[#52504B]">{runDelta.reason}</p>
+            <p className="mt-0.5 text-[#64748B]">{runDelta.reason}</p>
           </div>
         </div>
 
         <div className="flex items-center gap-2">
-          <span className="font-mono-num border border-[#141413]/20 bg-white px-2 py-0.5 text-[11px] font-semibold text-[#141413]">
+          <span className="font-mono-num border border-[#10263F]/20 bg-white px-2 py-0.5 text-[11px] font-semibold text-[#10263F]">
             Quarantined: {runDelta.newly_quarantined_count}
           </span>
           <span
             className={`font-mono-num px-2 py-0.5 text-[11px] font-semibold ${
-              isZeroShift ? 'bg-[#14532D] text-white' : 'bg-[#92400E] text-white'
+              isZeroShift ? 'bg-[#287A68] text-white' : 'bg-[#8B5B1B] text-white'
             }`}
           >
             {isZeroShift ? 'ZERO CONTAGION (0% SHIFT)' : 'BAYESIAN SHIFT APPLIED'}

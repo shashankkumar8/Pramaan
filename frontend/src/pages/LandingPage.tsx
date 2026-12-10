@@ -1,314 +1,164 @@
 import React from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
-  ArrowRight,
-  BarChart3,
-  Cpu,
-  Download,
-  FileSearch,
-  Layers,
-  ShieldAlert,
-  ShieldCheck,
-  Volume2,
+  ArrowRight, ArrowUpRight, AudioLines, BadgeCheck, BarChart3, BookOpen,
+  Boxes, CircleDot, FileCheck2, Fingerprint, GitBranch, Landmark,
+  LockKeyhole, ShieldCheck, Sparkles, Workflow,
 } from 'lucide-react';
 import { getSourceDownloadUrl } from '../api';
 import { ComplianceFooter } from '../components/ComplianceFooter';
 
-const ENGINES = [
-  {
-    code: '01',
-    icon: BarChart3,
-    name: 'Quant Prior & Bayesian Log-Odds',
-    file: 'quant_bayes.py',
-    desc: 'Pulls 2 years of live NSE OHLCV, Nifty 50 (^NSEI), and 3 live sector peers. Computes a 5-factor Quant Prior and 1Y walk-forward Brier Score, then updates posterior odds via tier-weighted log-likelihood ratios.',
-  },
-  {
-    code: '02',
-    icon: ShieldAlert,
-    name: 'Quorum Firewall & Canary Guard',
-    file: 'quorum_graph.py',
-    desc: 'Strips zero-width Unicode, base64 payloads, and imperative injections. High-impact fraud or M&A claims require Quorum >= 2.0 (Tier 1=2.0, Tier 2=1.0, Tier 3=0.25). Single rumours lock at LR=1.00.',
-  },
-  {
-    code: '03',
-    icon: FileSearch,
-    name: 'Verification Compiler & Tie-Out',
-    file: 'verification_compiler.py',
-    desc: 'Indexes every source passage with SHA-256 hashes and character offsets. Validates every claim via TF-IDF cosine >= 0.72 plus a <=0.5% numeric tie-out against live exchange numbers.',
-  },
-  {
-    code: '04',
-    icon: Layers,
-    name: '1,000-Path Monte Carlo VaR',
-    file: 'monte_carlo_risk.py',
-    desc: 'Runs 1,000 Cholesky-correlated 20-day return paths on real NSE covariance matrices to emit 95% VaR, CVaR, Sector HHI, and Fractional Kelly sizing locked inside 15% / 30% / -10% hard limits.',
-  },
-  {
-    code: '05',
-    icon: Volume2,
-    name: 'SEBI-Safe Retail & Hindi Audio',
-    file: 'retail_explainer.py',
-    desc: 'Translates institutional debate into 5th-grade English, Devanagari Hindi, and Hinglish with browser TTS audio playback and a deterministic scrubber stripping prohibited advisory phrasing.',
-  },
+const capabilities = [
+  { icon: Fingerprint, number: '01', title: 'Source-aware evidence', description: 'Review where an event came from, how it was classified, and whether it has enough independent support to influence the analysis.' },
+  { icon: FileCheck2, number: '02', title: 'Claim-level verification', description: 'Tie extracted statements to indexed passages and inspect accepted, rejected, or unresolved claims instead of trusting a fluent summary.' },
+  { icon: BarChart3, number: '03', title: 'Deterministic quant layer', description: 'Calculate market features and bounded probability updates in Python. The language model does not set portfolio weights or calculate the risk metrics.' },
+  { icon: Boxes, number: '04', title: 'Risk scenarios', description: 'Explore correlated return simulations, portfolio concentration, VaR and expected shortfall with the assumptions visible.' },
+  { icon: AudioLines, number: '05', title: 'Clear investor explanations', description: 'Switch between analyst and first-time-investor language, including Hindi and Hinglish text-to-speech where supported by the browser.' },
+  { icon: GitBranch, number: '06', title: 'Traceable research trail', description: 'Inspect the event inputs, evidence decisions, forecast movement and paper-portfolio actions for the current browser session.' },
 ];
 
-const COMPETITOR_ROWS = [
-  {
-    platform: 'Hebbia (Matrix)',
-    strength: 'Multi-doc grid with sentence citations',
-    gap: 'Assumes clean data rooms; no adversarial rumour firewall or probabilistic calibration',
-    edge: 'Claims-vs-Sources Matrix + SHA-256 offsets + <=0.5% numeric tie-out + Quorum Firewall',
-  },
-  {
-    platform: 'AlphaSense',
-    strength: 'Broker & transcript search grids',
-    gap: 'Static US enterprise library; no live risk-managed paper portfolio or VaR engine',
-    edge: 'Bayesian Log-Odds Waterfall + 1,000-path correlated Monte Carlo VaR/CVaR for NSE',
-  },
-  {
-    platform: 'Rogo / Perplexity',
-    strength: 'Sequenced multi-agent market memos',
-    gap: 'Prose verdicts with no walk-forward Brier proof and indirect injection exposure',
-    edge: 'Live 1Y walk-forward Brier Score + CaMeL Q-LLM + Spotlight nonce + Canary tripwire',
-  },
-  {
-    platform: 'Tijori Finance',
-    strength: 'Deep Indian fundamentals & peer tables',
-    gap: 'No adversarial news filter, no multi-agent debate, steep learning curve',
-    edge: 'Live NSE Peer Z-Score Comps + 4-agent forensic debate + 1-click Hindi/English audio',
-  },
+const steps = [
+  { n: '01', title: 'Choose a company', detail: 'Start with a supported NSE ticker and review the available market snapshot.' },
+  { n: '02', title: 'Introduce an event', detail: 'Use a sample shock or submit a custom event to test the evidence pipeline.' },
+  { n: '03', title: 'Inspect the evidence', detail: 'See accepted material, claim checks, source quorum and quarantined inputs.' },
+  { n: '04', title: 'Review the impact', detail: 'Compare the model output and risk simulation; export your own research notes.' },
 ];
 
 export const LandingPage: React.FC = () => {
   const navigate = useNavigate();
-
-  const launchTicker = (ticker: string) => {
-    navigate(`/desk?ticker=${encodeURIComponent(ticker)}`);
-  };
+  const quickTickers = ['HDFCBANK.NS', 'RELIANCE.NS', 'TCS.NS', 'INFY.NS'];
 
   return (
-    <div className="min-h-screen bg-[#F7F4EE] text-[#141413]">
-      {/* Top Educational Banner */}
-      <div className="border-b border-[#E2DDD3] bg-[#0F172A] px-4 py-1.5 text-[11px] tracking-wide text-[#F7F4EE]">
-        <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-2">
-          <span className="font-medium">
-            PRAMAAN v2 | EVIDENCE-LOCKED AUTONOMOUS INDIAN EQUITY RESEARCH DESK (EDUCATIONAL PAPER PORTFOLIO ONLY)
-          </span>
-          <span className="font-mono-num text-[#CBD5E1]">
-            PROMPTWAVES: SIGNAL IN THE NOISE
-          </span>
-        </div>
+    <div className="min-h-screen bg-[#F5F7FA] text-[#101828]">
+      <div className="border-b border-slate-200 bg-[#10263F] px-4 py-2 text-center text-[11px] font-medium tracking-wide text-slate-200">
+        RESEARCH & EDUCATION ONLY · VIRTUAL PORTFOLIO · NO REAL-MONEY TRADING
       </div>
-
-      {/* Masthead Navigation */}
-      <header className="border-b border-[#E2DDD3] bg-white">
-        <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-4 px-4 py-4 sm:px-6">
-          <div className="flex items-center gap-3">
-            <ShieldCheck className="h-6 w-6 text-[#14532D]" />
-            <span className="font-editorial text-3xl tracking-tight text-[#141413]">
-              Pramaan
-            </span>
-            <span className="hidden border-l border-[#E2DDD3] pl-3 text-[11px] font-semibold uppercase tracking-[0.12em] text-[#52504B] sm:inline">
-              Zero-Wrapper NSE Research Workstation
-            </span>
-          </div>
-
-          <nav className="flex flex-wrap items-center gap-4 text-xs font-medium">
-            <a href="#engines" className="text-[#52504B] hover:text-[#141413]">
-              5 Non-Wrapper Engines
-            </a>
-            <a href="#benchmark" className="text-[#52504B] hover:text-[#141413]">
-              Platform Comparison
-            </a>
-            <Link to="/terms" className="text-[#52504B] hover:text-[#141413]">
-              SEBI Disclosures
-            </Link>
-            <a
-              href={getSourceDownloadUrl()}
-              download="pramaan-v2.zip"
-              className="inline-flex items-center gap-1.5 rounded-[2px] border border-[#E2DDD3] bg-[#F7F4EE] px-3 py-2 text-xs font-semibold text-[#141413] hover:border-[#0F172A]"
-            >
-              <Download className="h-3.5 w-3.5" />
-              Download .zip
-            </a>
-            <Link
-              to="/desk"
-              className="inline-flex items-center gap-1.5 rounded-[2px] bg-[#0F172A] px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#1E293B]"
-            >
-              Launch Research Desk
-              <ArrowRight className="h-3.5 w-3.5" />
-            </Link>
+      <header className="sticky top-0 z-30 border-b border-slate-200/80 bg-white/90 backdrop-blur-xl">
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-5 py-4 lg:px-8">
+          <Link to="/" className="flex items-center gap-3" aria-label="Pramaan home">
+            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#15385A] text-white shadow-sm"><ShieldCheck className="h-5 w-5" /></span>
+            <span><span className="block text-xl font-semibold tracking-tight">Pramaan</span><span className="block text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-500">Evidence research workbench</span></span>
+          </Link>
+          <nav className="hidden items-center gap-7 text-sm font-medium text-slate-600 md:flex">
+            <a href="#workflow" className="transition hover:text-[#15385A]">Workflow</a>
+            <a href="#capabilities" className="transition hover:text-[#15385A]">Capabilities</a>
+            <a href="#principles" className="transition hover:text-[#15385A]">Principles</a>
+            <Link to="/privacy" className="transition hover:text-[#15385A]">Privacy</Link>
           </nav>
+          <div className="flex items-center gap-2">
+            <a href={getSourceDownloadUrl()} className="hidden rounded-xl px-3 py-2 text-sm font-medium text-slate-600 transition hover:bg-slate-100 sm:inline-flex">Source code</a>
+            <Link to="/desk" className="inline-flex items-center gap-2 rounded-xl bg-[#15385A] px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-[#0E2B48]">
+              Open workbench <ArrowUpRight className="h-4 w-4" />
+            </Link>
+          </div>
         </div>
       </header>
 
-      <main className="mx-auto max-w-[1440px] space-y-10 px-4 py-8 sm:px-6">
-        {/* Hero Editorial Grid */}
-        <section className="grid gap-6 border border-[#E2DDD3] bg-white p-6 sm:p-10 lg:grid-cols-12">
-          <div className="lg:col-span-8">
-            <div className="inline-flex items-center gap-2 border border-[#14532D]/30 bg-[#ECFDF5] px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wider text-[#14532D]">
-              <Cpu className="h-3.5 w-3.5" />
-              Strict Non-Wrapper Architecture
+      <main>
+        <section className="mx-auto grid max-w-7xl gap-12 px-5 pb-16 pt-16 lg:grid-cols-[1.08fr_.92fr] lg:items-center lg:px-8 lg:pb-24 lg:pt-24">
+          <div>
+            <div className="inline-flex items-center gap-2 rounded-full border border-[#B8D4C8] bg-[#EFF8F3] px-3 py-1.5 text-xs font-semibold text-[#176348]">
+              <span className="h-1.5 w-1.5 rounded-full bg-[#26976E]" /> Built around inspectable evidence
             </div>
-
-            <h1 className="font-editorial mt-4 text-5xl leading-[1.03] tracking-tight text-[#141413] sm:text-6xl">
-              Signal in the Noise. Built Like an Institutional Desk, Not a Prompt Wrapper.
+            <h1 className="mt-6 max-w-3xl text-5xl font-semibold leading-[1.04] tracking-[-0.045em] text-[#10263F] sm:text-6xl lg:text-[4.35rem]">
+              Research you can <span className="font-editorial font-normal italic text-[#287A68]">inspect.</span>
             </h1>
-
-            <p className="mt-4 max-w-2xl text-base leading-relaxed text-[#52504B]">
-              In Pramaan v2, the LLM <strong className="text-[#141413]">never invents probabilities</strong>,{' '}
-              <strong className="text-[#141413]">never computes financial ratios</strong>, and{' '}
-              <strong className="text-[#141413]">never touches unverified rumours</strong>. Every 4-week forecast, citation tie-out, quorum quarantine decision, and Monte Carlo VaR executes deterministically in Python over live NSE market feeds.
+            <p className="mt-6 max-w-2xl text-lg leading-8 text-slate-600">
+              Pramaan turns a market-moving event into a research case: source screening, corroboration, claim checks, deterministic quantitative analysis and a transparent paper-risk view.
             </p>
-
-            <div className="mt-6 flex flex-wrap items-center gap-3">
-              <Link
-                to="/desk"
-                className="inline-flex items-center gap-2 rounded-[2px] bg-[#0F172A] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#1E293B]"
-              >
-                Open Live Research Desk
-                <ArrowRight className="h-4 w-4" />
+            <div className="mt-8 flex flex-wrap items-center gap-3">
+              <Link to="/desk" className="inline-flex items-center gap-2 rounded-xl bg-[#15385A] px-5 py-3 text-sm font-semibold text-white shadow-lg shadow-[#15385A]/15 transition hover:-translate-y-0.5 hover:bg-[#0E2B48]">
+                Explore the workbench <ArrowRight className="h-4 w-4" />
               </Link>
-
-              <div className="flex flex-wrap items-center gap-1.5 border border-[#E2DDD3] bg-[#F7F4EE] px-3 py-1.5">
-                <span className="text-[11px] font-semibold uppercase tracking-wider text-[#52504B]">
-                  Quick Launch:
-                </span>
-                {['HDFCBANK.NS', 'RELIANCE.NS', 'TCS.NS', 'TATAMOTORS.NS'].map((t) => (
-                  <button
-                    key={t}
-                    type="button"
-                    onClick={() => launchTicker(t)}
-                    className="font-mono-num rounded-[2px] border border-[#E2DDD3] bg-white px-2 py-1 text-xs font-semibold text-[#141413] hover:border-[#0F172A] hover:bg-[#0F172A] hover:text-white"
-                  >
-                    {t.replace('.NS', '')}
-                  </button>
-                ))}
-              </div>
+              <a href="#workflow" className="inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white px-5 py-3 text-sm font-semibold text-slate-700 transition hover:border-slate-400 hover:bg-slate-50">
+                See how it works <BookOpen className="h-4 w-4" />
+              </a>
+            </div>
+            <div className="mt-9 flex flex-wrap gap-x-6 gap-y-3 text-xs font-medium text-slate-500">
+              <span className="inline-flex items-center gap-2"><BadgeCheck className="h-4 w-4 text-[#287A68]" /> Deterministic calculations</span>
+              <span className="inline-flex items-center gap-2"><LockKeyhole className="h-4 w-4 text-[#287A68]" /> Untrusted input screening</span>
+              <span className="inline-flex items-center gap-2"><Landmark className="h-4 w-4 text-[#287A68]" /> Indian equity focus</span>
             </div>
           </div>
 
-          {/* Right: Live Architectural Guarantees Card */}
-          <div className="flex flex-col justify-between border border-[#E2DDD3] bg-[#F7F4EE] p-5 lg:col-span-4">
-            <div>
-              <div className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#52504B]">
-                Judge Verification Protocol
+          <div className="relative">
+            <div className="absolute -inset-5 rounded-[2rem] bg-gradient-to-br from-[#D9EAE4] via-[#ECF1F6] to-[#E7E6F3] blur-2xl" />
+            <div className="relative overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-[0_24px_80px_-32px_rgba(16,38,63,.28)]">
+              <div className="flex items-center justify-between border-b border-slate-100 px-5 py-4">
+                <div><div className="text-xs font-semibold text-[#10263F]">Research case · HDFCBANK.NS</div><div className="mt-1 text-[10px] text-slate-400">Illustrative workflow preview</div></div>
+                <span className="rounded-full bg-slate-100 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wide text-slate-500">Case view</span>
               </div>
-              <h2 className="font-editorial mt-1 text-2xl text-[#141413]">
-                Three Live Shock Tests Built Into the Workstation
-              </h2>
-              <div className="mt-4 space-y-2.5 text-xs">
-                <div className="border border-[#D97706]/35 bg-[#FFFBEB] p-2.5">
-                  <div className="font-bold text-[#92400E]">1. Real Macro Shock (RBI +50 bps)</div>
-                  <p className="mt-0.5 text-[#52504B]">
-                    Passes Tier 1 Quorum (2.0), lowers Bayesian posterior on rate-sensitive banks, and recalculates 95% VaR live.
-                  </p>
+              <div className="space-y-3 p-5">
+                <div className="rounded-2xl border border-slate-200 bg-[#F8FAFC] p-4">
+                  <div className="flex items-center gap-2 text-xs font-semibold text-slate-500"><CircleDot className="h-3.5 w-3.5 text-[#287A68]" /> EVENT INPUT</div>
+                  <div className="mt-2 text-sm font-semibold text-[#10263F]">Policy-rate announcement</div>
+                  <p className="mt-1 text-xs leading-5 text-slate-500">A structured event is assessed against its source and company relevance.</p>
                 </div>
-                <div className="border border-[#991B1B]/30 bg-[#FEF2F2] p-2.5">
-                  <div className="font-bold text-[#991B1B]">2. Fake Fraud Rumour (Telegram)</div>
-                  <p className="mt-0.5 text-[#52504B]">
-                    Scores Quorum 0.25 &lt; 2.0, locks in Quarantine Vault at LR=1.00, and produces 0.00% forecast shift.
-                  </p>
+                <div className="flex justify-center"><div className="h-5 w-px bg-slate-300" /></div>
+                <div className="grid grid-cols-2 gap-3">
+                  <div className="rounded-2xl border border-[#D6E9E2] bg-[#F2F9F6] p-4">
+                    <div className="flex items-center gap-2 text-[10px] font-bold tracking-wide text-[#287A68]"><ShieldCheck className="h-3.5 w-3.5" /> EVIDENCE GATE</div>
+                    <div className="mt-2 text-sm font-semibold text-[#10263F]">Source checks</div>
+                    <div className="mt-1 text-xs text-slate-500">Provenance · quorum · claims</div>
+                  </div>
+                  <div className="rounded-2xl border border-[#DCE5F0] bg-[#F4F7FB] p-4">
+                    <div className="flex items-center gap-2 text-[10px] font-bold tracking-wide text-[#365A7D]"><BarChart3 className="h-3.5 w-3.5" /> ANALYSIS</div>
+                    <div className="mt-2 text-sm font-semibold text-[#10263F]">Quant model</div>
+                    <div className="mt-1 text-xs text-slate-500">Prior · risk · scenarios</div>
+                  </div>
                 </div>
-                <div className="border border-[#0F172A]/25 bg-white p-2.5">
-                  <div className="font-bold text-[#141413]">3. Poisoned Filing Injection</div>
-                  <p className="mt-0.5 text-[#52504B]">
-                    Strips directive overrides &amp; hidden Unicode before Spotlighting Q-LLM; Canary Tripwire guards against leaks.
-                  </p>
+                <div className="flex justify-center"><div className="h-5 w-px bg-slate-300" /></div>
+                <div className="rounded-2xl bg-[#10263F] p-4 text-white">
+                  <div className="flex items-center justify-between"><span className="text-xs font-semibold text-slate-200">RESEARCH OUTPUT</span><Workflow className="h-4 w-4 text-[#9DD6C4]" /></div>
+                  <div className="mt-2 text-sm font-semibold">A traceable research case</div>
+                  <p className="mt-1 text-xs leading-5 text-slate-300">Evidence decisions, model assumptions and risk outputs are shown separately.</p>
                 </div>
               </div>
+              <div className="border-t border-slate-100 bg-slate-50 px-5 py-3 text-[10px] leading-5 text-slate-500">This diagram is a product workflow illustration, not a live market quote or performance claim.</div>
             </div>
-
-            <Link
-              to="/desk"
-              className="font-mono-num mt-4 block border border-[#0F172A] bg-white py-2 text-center text-xs font-semibold text-[#0F172A] hover:bg-[#0F172A] hover:text-white"
-            >
-              TEST SHOCKS LIVE IN DESK &rarr;
-            </Link>
           </div>
         </section>
 
-        {/* 5 Non-Wrapper Engines */}
-        <section id="engines">
-          <div className="mb-4 flex flex-wrap items-end justify-between gap-2">
-            <div>
-              <div className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#52504B]">
-                Deterministic Core + Bounded Semantics
-              </div>
-              <h2 className="font-editorial text-3xl text-[#141413]">
-                The 5 Non-Wrapper Engines Inside Pramaan v2
-              </h2>
+        <section className="border-y border-slate-200 bg-white">
+          <div className="mx-auto flex max-w-7xl flex-col gap-4 px-5 py-6 sm:flex-row sm:items-center sm:justify-between lg:px-8">
+            <div><div className="text-xs font-semibold uppercase tracking-[.16em] text-slate-400">Start with a company</div><p className="mt-1 text-sm text-slate-600">Open an analysis workspace for a supported symbol.</p></div>
+            <div className="flex flex-wrap gap-2">
+              {quickTickers.map((ticker) => <button key={ticker} type="button" onClick={() => navigate(`/desk?ticker=${encodeURIComponent(ticker)}`)} className="rounded-lg border border-slate-200 bg-slate-50 px-4 py-2 text-xs font-semibold text-[#15385A] transition hover:border-[#8AB8A9] hover:bg-[#EFF8F3]">{ticker.replace('.NS','')}</button>)}
             </div>
-            <span className="font-mono-num text-xs text-[#52504B]">
-              Zero PyTorch Bloat | Runs under 512MB RAM
-            </span>
-          </div>
-
-          <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-5">
-            {ENGINES.map((eng) => {
-              const Icon = eng.icon;
-              return (
-                <article
-                  key={eng.code}
-                  className="flex flex-col justify-between border border-[#E2DDD3] bg-white p-4"
-                >
-                  <div>
-                    <div className="flex items-center justify-between">
-                      <span className="font-mono-num text-xs font-bold text-[#92400E]">
-                        ENGINE {eng.code}
-                      </span>
-                      <Icon className="h-4 w-4 text-[#0F172A]" />
-                    </div>
-                    <h3 className="mt-2 text-sm font-bold text-[#141413]">{eng.name}</h3>
-                    <p className="mt-2 text-xs leading-relaxed text-[#52504B]">{eng.desc}</p>
-                  </div>
-                  <div className="font-mono-num mt-4 border-t border-[#E2DDD3] pt-2 text-[10px] font-semibold text-[#52504B]">
-                    {eng.file}
-                  </div>
-                </article>
-              );
-            })}
           </div>
         </section>
 
-        {/* Competitive Matrix */}
-        <section id="benchmark" className="border border-[#E2DDD3] bg-white p-6">
-          <div className="mb-4">
-            <div className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#52504B]">
-              Institutional Benchmark
-            </div>
-            <h2 className="font-editorial text-3xl text-[#141413]">
-              How Pramaan v2 Beats Existing Market Leaders
-            </h2>
+        <section id="workflow" className="mx-auto max-w-7xl px-5 py-20 lg:px-8">
+          <div className="max-w-2xl"><div className="text-xs font-bold uppercase tracking-[.16em] text-[#287A68]">A repeatable process</div><h2 className="mt-3 text-3xl font-semibold tracking-tight text-[#10263F] sm:text-4xl">From event to evidence-backed case.</h2><p className="mt-4 text-base leading-7 text-slate-600">The workflow is designed to make the reasoning inspectable—not to hide uncertainty behind a single generated answer.</p></div>
+          <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {steps.map((step) => <article key={step.n} className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm shadow-slate-900/[.02]"><div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#EFF8F3] text-xs font-bold text-[#287A68]">{step.n}</div><h3 className="mt-5 text-base font-semibold text-[#10263F]">{step.title}</h3><p className="mt-2 text-sm leading-6 text-slate-500">{step.detail}</p></article>)}
           </div>
+        </section>
 
-          <div className="overflow-x-auto border border-[#E2DDD3]">
-            <table className="w-full text-left text-xs">
-              <thead className="border-b border-[#E2DDD3] bg-[#EFECE4] text-[10px] font-bold uppercase tracking-wider text-[#52504B]">
-                <tr>
-                  <th className="px-3 py-2.5">Platform</th>
-                  <th className="px-3 py-2.5">What They Do Best</th>
-                  <th className="px-3 py-2.5">Blind Spot</th>
-                  <th className="px-3 py-2.5 text-[#14532D]">How Pramaan v2 Beats Them</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-[#E2DDD3]">
-                {COMPETITOR_ROWS.map((row) => (
-                  <tr key={row.platform} className="hover:bg-[#F7F4EE]/60">
-                    <td className="whitespace-nowrap px-3 py-2.5 font-bold text-[#141413]">
-                      {row.platform}
-                    </td>
-                    <td className="px-3 py-2.5 text-[#52504B]">{row.strength}</td>
-                    <td className="px-3 py-2.5 text-[#991B1B]">{row.gap}</td>
-                    <td className="px-3 py-2.5 font-medium text-[#14532D]">{row.edge}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+        <section id="capabilities" className="bg-[#10263F] py-20 text-white">
+          <div className="mx-auto max-w-7xl px-5 lg:px-8">
+            <div className="max-w-2xl"><div className="text-xs font-bold uppercase tracking-[.16em] text-[#9DD6C4]">What is inside</div><h2 className="mt-3 text-3xl font-semibold tracking-tight sm:text-4xl">Purpose-built engines. One coherent workflow.</h2><p className="mt-4 text-base leading-7 text-slate-300">Pramaan combines deterministic checks with bounded language-model assistance. Each layer has a defined job and a visible output.</p></div>
+            <div className="mt-10 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+              {capabilities.map((cap) => { const Icon = cap.icon; return <article key={cap.number} className="rounded-2xl border border-white/10 bg-white/[.055] p-5 transition hover:-translate-y-0.5 hover:bg-white/[.085]"><div className="flex items-center justify-between"><span className="text-xs font-semibold tracking-widest text-[#9DD6C4]">{cap.number}</span><Icon className="h-5 w-5 text-[#9DD6C4]" /></div><h3 className="mt-5 text-base font-semibold">{cap.title}</h3><p className="mt-2 text-sm leading-6 text-slate-300">{cap.description}</p></article>; })}
+            </div>
+          </div>
+        </section>
+
+        <section id="principles" className="mx-auto grid max-w-7xl gap-10 px-5 py-20 lg:grid-cols-[.8fr_1.2fr] lg:px-8">
+          <div><div className="text-xs font-bold uppercase tracking-[.16em] text-[#287A68]">Trust by design</div><h2 className="mt-3 text-3xl font-semibold tracking-tight text-[#10263F]">Clear about what the model can—and cannot—say.</h2><p className="mt-4 text-sm leading-7 text-slate-600">Pramaan is a research prototype. It is built to expose uncertainty and evidence gaps, not to present itself as a regulated terminal or a source of guaranteed returns.</p></div>
+          <div className="grid gap-3 sm:grid-cols-2">
+            <div className="rounded-2xl border border-[#D6E9E2] bg-[#F2F9F6] p-5"><h3 className="flex items-center gap-2 text-sm font-semibold text-[#176348]"><BadgeCheck className="h-4 w-4" /> What it does</h3><ul className="mt-3 space-y-2 text-sm leading-6 text-slate-600"><li>• Labels market-data freshness and synthetic fallback states.</li><li>• Separates unverified event inputs from accepted evidence.</li><li>• Computes quant and risk outputs in application code.</li><li>• Keeps paper portfolio and audit state scoped to a browser session.</li></ul></div>
+            <div className="rounded-2xl border border-slate-200 bg-white p-5"><h3 className="flex items-center gap-2 text-sm font-semibold text-[#10263F]"><Sparkles className="h-4 w-4" /> What it does not claim</h3><ul className="mt-3 space-y-2 text-sm leading-6 text-slate-600"><li>• No guaranteed forecast accuracy or investment returns.</li><li>• No official exchange feed or institutional data licence.</li><li>• No SEBI registration or investment-advisory status.</li><li>• No permanent storage on ephemeral free hosting.</li></ul></div>
+          </div>
+        </section>
+
+        <section className="mx-auto max-w-7xl px-5 pb-20 lg:px-8">
+          <div className="flex flex-col gap-6 rounded-3xl bg-[#EAF1F5] p-8 sm:flex-row sm:items-center sm:justify-between sm:p-10">
+            <div><div className="text-xs font-bold uppercase tracking-[.16em] text-[#287A68]">Ready to investigate?</div><h2 className="mt-2 text-2xl font-semibold tracking-tight text-[#10263F] sm:text-3xl">Open a case. Follow the evidence.</h2><p className="mt-2 max-w-xl text-sm leading-6 text-slate-600">Explore the sample events, challenge an unverified rumour and inspect how the model responds.</p></div>
+            <Link to="/desk" className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-[#15385A] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#0E2B48]">Launch Pramaan <ArrowRight className="h-4 w-4" /></Link>
           </div>
         </section>
       </main>
-
       <ComplianceFooter />
     </div>
   );

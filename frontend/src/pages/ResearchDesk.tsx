@@ -154,7 +154,7 @@ export const ResearchDesk: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-[#F7F4EE] text-[#141413]">
+    <div className="min-h-screen bg-[#F5F7FA] text-[#10263F]">
       <TickerHeader
         tickers={tickers}
         selectedTicker={selectedTicker}
@@ -165,7 +165,17 @@ export const ResearchDesk: React.FC = () => {
         loading={loading}
       />
 
-      <main className="mx-auto max-w-[1480px] space-y-5 px-4 py-5 sm:px-6">
+      <main className="mx-auto max-w-[1480px] space-y-5 px-4 py-6 sm:px-6 lg:px-8">
+        <div className="flex flex-wrap items-start gap-3 rounded-xl border border-slate-200 bg-white px-4 py-3 text-xs leading-5 text-slate-500 shadow-sm shadow-slate-900/[.02]">
+          <span className="mt-0.5 inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-[#EFF8F3] text-[#287A68]">◈</span>
+          <p><strong className="text-[#10263F]">Private browser demo state.</strong> Your virtual portfolio and audit trail are scoped to this browser session, not a personal account. The hosted free tier may clear stored state after a restart or redeploy.</p>
+        </div>
+        {data?.market?.freshness === 'SYNTHETIC' && (
+          <div role="alert" className="border border-[#991B1B] bg-[#FEF2F2] px-4 py-3 text-sm text-[#7F1D1D]">
+            <strong>Synthetic demo data.</strong> The live NSE feed was unreachable, so prices below are simulated
+            and fundamentals are illustrative. Do not read these forecasts as market views.
+          </div>
+        )}
         <ShockControlPanel
           presets={presets}
           queuedShocks={queuedShocks}
@@ -186,12 +196,12 @@ export const ResearchDesk: React.FC = () => {
         )}
 
         {!data && loading && (
-          <div className="border border-[#E2DDD3] bg-white p-12 text-center">
-            <div className="font-editorial text-3xl text-[#141413]">
-              Running Pramaan v2 Non-Wrapper Pipeline...
+          <div className="border border-[#E2E8F0] bg-white p-12 text-center">
+            <div className="font-editorial text-3xl text-[#10263F]">
+              Building your research case…
             </div>
-            <p className="mt-1.5 text-xs text-[#52504B]">
-              Fetching 2Y live NSE + sector peer series, computing Walk-Forward Brier calibration, running Quorum Firewall, and simulating 1,000 Monte Carlo VaR paths.
+            <p className="mt-1.5 text-xs text-[#64748B]">
+              Checking available market data, screening event evidence, and calculating the quantitative risk view.
             </p>
           </div>
         )}

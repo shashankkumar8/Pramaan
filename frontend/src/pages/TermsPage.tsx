@@ -1,45 +1,22 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 
-export const TermsPage: React.FC = () => {
-  return (
-    <div className="min-h-screen bg-[#F7F4EE] text-[#141413]">
-      <div className="mx-auto max-w-3xl px-6 py-10">
-        <div className="flex items-center gap-4">
-          <Link to="/" className="font-mono-num text-xs font-semibold text-[#0F172A] underline">
-            &larr; Overview
-          </Link>
-          <Link to="/desk" className="font-mono-num text-xs font-semibold text-[#0F172A] underline">
-            Open Research Desk
-          </Link>
+export const TermsPage: React.FC = () => (
+  <div className="min-h-screen bg-[#F5F7FA] px-5 py-12 text-[#10263F]">
+    <div className="mx-auto max-w-3xl">
+      <div className="flex items-center justify-between"><Link to="/" className="text-sm font-semibold text-[#287A68]">← Pramaan home</Link><Link to="/desk" className="text-sm font-semibold text-[#287A68]">Open workbench →</Link></div>
+      <article className="mt-8 rounded-3xl border border-slate-200 bg-white p-7 shadow-sm sm:p-10">
+        <p className="text-xs font-bold uppercase tracking-[.16em] text-[#287A68]">Use responsibly</p>
+        <h1 className="mt-3 text-3xl font-semibold tracking-tight">Terms & research disclosures</h1>
+        <div className="mt-7 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm leading-6 text-amber-900"><strong>Educational prototype only.</strong> Pramaan is not registered with SEBI as a Research Analyst or Investment Adviser. Its outputs are not investment advice, a recommendation, a solicitation, or an offer to buy or sell securities.</div>
+        <div className="mt-7 space-y-6 text-sm leading-7 text-slate-600">
+          <section><h2 className="font-semibold text-[#10263F]">Market data</h2><p>Market prices, fundamentals and news are drawn from publicly accessible sources and unofficial interfaces such as yfinance and RSS feeds. Availability, accuracy, timestamps, corporate-action handling and licensing may differ from official exchange or vendor feeds. Always verify material information with primary sources.</p></section>
+          <section><h2 className="font-semibold text-[#10263F]">Model and simulation limits</h2><p>Forecasts and scenario outputs depend on model assumptions, source classification, data availability and parameter choices. A simulated path is not a prediction of a future price. Historical calibration diagnostics do not establish investment skill or profitability. Outputs can be wrong, stale or incomplete.</p></section>
+          <section><h2 className="font-semibold text-[#10263F]">No execution or brokerage connectivity</h2><p>The portfolio is virtual and intended for demonstration. Pramaan does not place orders, access brokerage accounts, custody assets or connect to a real-money trading account.</p></section>
+          <section><h2 className="font-semibold text-[#10263F]">Acceptable use</h2><p>Do not upload personal data, confidential customer records, unpublished financial information or any material that you are not authorised to share. Do not rely on this prototype for investment, legal, tax or regulatory decisions.</p></section>
+          <section><h2 className="font-semibold text-[#10263F]">Availability</h2><p>The service is provided as-is for demonstration. Data providers may throttle requests, and hosted free-tier storage may reset. No service-level or retention guarantee is made.</p></section>
         </div>
-        <div className="mt-6 border border-[#E2DDD3] bg-white p-8">
-          <h1 className="font-editorial text-4xl text-[#141413]">
-            Terms of Use &amp; Regulatory Disclosures
-          </h1>
-          <p className="mt-2 text-xs text-[#52504B]">
-            Pramaan Evidence-Locked Equity Research Desk | Educational &amp; Paper-Trading Only
-          </p>
-
-          <div className="mt-6 space-y-4 text-sm leading-relaxed text-[#141413]">
-            <div className="border border-[#92400E]/30 bg-[#FFFBEB] p-4 text-xs text-[#92400E]">
-              <strong>SEBI Educational Disclaimer:</strong> Pramaan is NOT registered with the Securities and Exchange Board of India (SEBI) as a Research Analyst or Investment Adviser. Outputs represent experimental probabilistic forecasts on virtual paper capital (INR 10,00,000) and must not be construed as investment advice or solicitation to buy or sell securities.
-            </div>
-            <h2 className="text-sm font-bold uppercase tracking-wider text-[#52504B]">
-              1. Market Data Attribution
-            </h2>
-            <p>
-              Quantitative OHLCV series, fundamentals, and benchmark data (`^NSEI` and `.NS` equities) are retrieved via `yfinance` and public financial RSS feeds for educational research purposes. Cached snapshots are explicitly labeled when upstream endpoints rate-limit or time out.
-            </p>
-            <h2 className="text-sm font-bold uppercase tracking-wider text-[#52504B]">
-              2. Risk &amp; Model Limitations
-            </h2>
-            <p>
-              Probabilities are bounded between 15% and 85% to reflect market uncertainty. Past volatility, beta, and stress-test scenarios are mathematical simulations and do not protect against unforeseen market gaps or capital loss in live investing.
-            </p>
-          </div>
-        </div>
-      </div>
+      </article>
     </div>
-  );
-};
+  </div>
+);

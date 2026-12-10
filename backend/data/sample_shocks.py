@@ -8,15 +8,19 @@ PRESET_SHOCKS: dict[str, dict] = {
         "label": "Real Shock: RBI +50 bps Rate Hike",
         "kind": "real",
         "payload": MarketShockInput(
-            title="RBI Monetary Policy Statement: Repo Rate Increased by 50 bps to 7.00%",
-            source="Reserve Bank of India (RBI Official Press Release)",
+            title="RBI Monetary Policy Statement (4 Dec 2026): Repo Rate Increased by 50 bps to 6.00%",
+            source="Reserve Bank of India",
+            url="https://www.rbi.org.in/scriptS/BS_PressReleaseDisplay.aspx?prid=64116",
             shock_kind="real",
             content=(
-                "The Monetary Policy Committee (MPC) of the Reserve Bank of India has voted 5-1 to increase the policy "
-                "repo rate by 50 basis points to 7.00% with immediate effect, shifting stance to withdrawal of accommodation.\n"
-                "Higher funding costs and tighter systemic liquidity are expected to compress Net Interest Margins (NIMs) "
-                "for commercial banks and increase borrowing costs for capital-intensive auto and NBFC borrowers over the next two quarters.\n"
-                "Credit growth projections for FY27 have been moderated by 120 bps as RBI monitors unsecured retail lending and inflation persistence."
+                "The Reserve Bank of India Monetary Policy Committee (MPC), in its resolution dated 4 December 2026, "
+                "voted to increase the policy repo rate by 50 basis points from 5.50 per cent to 6.00 per cent. "
+                "The official resolution also set the standing deposit facility rate at 5.75 per cent and the marginal standing "
+                "facility rate and Bank Rate at 6.25 per cent.\n"
+                "Research hypothesis for this scenario: a higher policy rate can change funding costs, loan demand and "
+                "bond valuations. The direction and size of any effect on an individual bank are uncertain and depend on "
+                "deposit repricing, asset mix, liquidity, borrower quality and market expectations. This impact discussion "
+                "is analysis, not a statement made by the RBI."
             ),
         ),
     },

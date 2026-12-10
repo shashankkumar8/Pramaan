@@ -510,14 +510,14 @@ def _build_fallback_bundle(ticker: str) -> RawMarketBundle:
         rsi_14=54.2,
         sma_50=round(float(stock_series.tail(50).mean()), 2),
         sma_200=round(float(stock_series.tail(200).mean()), 2),
-        return_1m_pct=2.4,
-        return_3m_pct=4.8,
-        return_1y_pct=12.6,
+        return_1m_pct=round(float(stock_series.iloc[-1] / stock_series.iloc[-22] - 1) * 100.0, 2),
+        return_3m_pct=round(float(stock_series.iloc[-1] / stock_series.iloc[-64] - 1) * 100.0, 2),
+        return_1y_pct=round(float(stock_series.iloc[-1] / stock_series.iloc[-253] - 1) * 100.0, 2),
         nifty_price=round(float(nifty_series.iloc[-1]), 2),
-        nifty_change_pct=0.32,
-        freshness="CACHED",
+        nifty_change_pct=round(float(nifty_series.iloc[-1] / nifty_series.iloc[-2] - 1) * 100.0, 2),
+        freshness="SYNTHETIC",
         fetched_at_ist=_now_ist(),
-        data_source="Cached Fallback Snapshot (yfinance timeout/rate-limit)",
+        data_source="SYNTHETIC DEMO DATA - simulated random-walk prices and illustrative fundamentals (live feed unavailable). NOT real market data.",
         peers=peer_rows,
         sparkline=sparkline,
     )
@@ -562,7 +562,7 @@ def _snapshot_to_evidence_docs(
             doc_id="MKT-01",
             title=f"Quantitative NSE Market & Financial Ledger ({snapshot.ticker})",
             source=snapshot.data_source,
-            source_tier="TIER_1",
+            source_tier="TIER_2" if snapshot.freshness != "SYNTHETIC" else "TIER_3",
             event_category="EARNINGS",
             published_at=now_str,
             quorum_score=2.0,
@@ -586,8 +586,8 @@ def _snapshot_to_evidence_docs(
         EvidenceDocument(
             doc_id="MAC-01",
             title=f"NSE Peer Benchmarking & Macro Sensitivity ({snapshot.sector})",
-            source="NSE Sector Classification & RBI Rate Sensitivity Baseline",
-            source_tier="TIER_1",
+            source="Pramaan-derived sector and macro sensitivity context (not an external source)",
+            source_tier="TIER_3",
             event_category="MACRO_POLICY",
             published_at=now_str,
             quorum_score=2.0,
@@ -599,9 +599,7 @@ def _snapshot_to_evidence_docs(
 
     for idx, item in enumerate(news_items[:4], start=1):
         doc_id = f"NEWS-0{idx}"
-        tier = classify_source_tier(item.get("source", ""), item.get("title", ""))
-        if tier == "TIER_1" and "nse" not in item.get("source", "").lower() and "rbi" not in item.get("source", "").lower():
-            tier = "TIER_2"
+        tier = classify_source_tier(item.get("source", ""), item.get("title", ""), item.get("url"))
         body = item.get("summary") or item.get("title") or ""
         n_passages, n_raw = index_passages([body])
         docs.append(

@@ -35,6 +35,37 @@ def _extract_numeric_values(text: str) -> list[float]:
     return vals
 
 
+
+NUMERIC_CONTEXT_STOP = {
+    "the", "and", "for", "with", "from", "that", "this", "was", "were", "are",
+    "is", "at", "of", "to", "by", "in", "on", "as", "an", "a", "per",
+}
+
+
+def _extract_numeric_items(text: str) -> list[tuple[float, str, set[str]]]:
+    """Return numeric value, explicit unit and nearby metric context."""
+    items: list[tuple[float, str, set[str]]] = []
+    pattern = re.compile(r"(?P<prefix>₹\s*)?(?P<number>[-+]?\d[\d,]*(?:\.\d+)?)(?P<unit>\s*(?:%|bps|x|cr)?)", re.IGNORECASE)
+    for match in pattern.finditer(text):
+        raw = match.group("number").replace(",", "")
+        try:
+            value = abs(float(raw))
+        except ValueError:
+            continue
+        unit = (match.group("unit") or "").strip().lower()
+        if match.group("prefix"):
+            unit = "inr"
+        if value in IGNORED_STRUCTURAL_NUMS and not unit:
+            continue
+        start = max(0, match.start() - 32)
+        end = min(len(text), match.end() + 32)
+        context = {
+            token for token in re.findall(r"[a-z]{2,}", text[start:end].lower())
+            if token not in NUMERIC_CONTEXT_STOP
+        }
+        items.append((value, unit, context))
+    return items
+
 def _snapshot_numeric_ledger(snapshot: MarketSnapshot) -> list[float]:
     candidates = [
         snapshot.current_price,
@@ -62,29 +93,29 @@ def _snapshot_numeric_ledger(snapshot: MarketSnapshot) -> list[float]:
     return [float(c) for c in candidates if c is not None]
 
 
-def _numeric_tie_out_ok(
-    claim_text: str, passage_text: str, snapshot_nums: list[float]
-) -> bool:
-    """
-    Verifies every substantive number in claim_text matches either:
-    1) A number inside the cited passage (<= 0.5% relative tolerance), OR
-    2) A number inside the deterministic live MarketSnapshot ledger (<= 0.5% relative tolerance).
-    """
-    claim_nums = _extract_numeric_values(claim_text)
-    if not claim_nums:
+def _numeric_tie_out_ok(claim_text: str, passage_text: str) -> bool:
+    """Tie each claim number to a compatible value and local metric context in its cited passage."""
+    claim_items = _extract_numeric_items(claim_text)
+    if not claim_items:
         return True
-    passage_nums = _extract_numeric_values(passage_text)
-    ref_pool = passage_nums + snapshot_nums
-    if not ref_pool:
+    passage_items = _extract_numeric_items(passage_text)
+    if not passage_items:
         return False
 
-    for cn in claim_nums:
+    for claim_value, claim_unit, claim_context in claim_items:
         matched = False
-        for rn in ref_pool:
-            denom = max(1e-6, abs(rn))
-            if abs(cn - rn) / denom <= 0.005:
-                matched = True
-                break
+        for passage_value, passage_unit, passage_context in passage_items:
+            denominator = max(1e-6, abs(passage_value))
+            if abs(claim_value - passage_value) / denominator > 0.005:
+                continue
+            # Explicit units must agree (e.g. 30x is not ₹30 or 30%).
+            if claim_unit and passage_unit and claim_unit != passage_unit:
+                continue
+            # When both sides have context, require at least one metric/entity token in common.
+            if claim_context and passage_context and not (claim_context & passage_context):
+                continue
+            matched = True
+            break
         if not matched:
             return False
     return True
@@ -108,11 +139,10 @@ def compile_and_verify_claims(
     Verification Compiler:
     1. Checks doc_id exists in Active (non-quarantined) Evidence Vault.
     2. Checks quoted_span via exact normalized substring OR scikit-learn TF-IDF cosine >= 0.72.
-    3. Runs <= 0.5% Numeric Tie-Out against cited passage & live market ledger.
+    3. Runs <= 0.5% Numeric Tie-Out against the cited passage only.
     4. Attaches passage sha256 and character offsets [char_start:char_end].
     """
     docs_by_id = {d.doc_id: d for d in accepted_docs}
-    snapshot_nums = _snapshot_numeric_ledger(snapshot)
 
     verified: list[CitedClaim] = []
     stripped = 0
@@ -152,7 +182,7 @@ def compile_and_verify_claims(
             stripped += 1
             continue
 
-        num_ok = _numeric_tie_out_ok(claim.claim_text, passage.text, snapshot_nums)
+        num_ok = _numeric_tie_out_ok(claim.claim_text, passage.text)
         if not num_ok:
             stripped += 1
             continue

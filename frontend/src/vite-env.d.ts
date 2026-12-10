@@ -49,3 +49,17 @@ declare module 'lucide-react' {
   export const Volume2: LucideIcon;
   export const Zap: LucideIcon;
 }
+
+declare module 'lucide-react' {
+  export const AudioLines: LucideIcon;
+  export const BadgeCheck: LucideIcon;
+  export const BookOpen: LucideIcon;
+  export const Boxes: LucideIcon;
+  export const CircleDot: LucideIcon;
+  export const Fingerprint: LucideIcon;
+  export const GitBranch: LucideIcon;
+  export const Landmark: LucideIcon;
+  export const LockKeyhole: LucideIcon;
+  export const Sparkles: LucideIcon;
+  export const Workflow: LucideIcon;
+}

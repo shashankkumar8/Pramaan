@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import re
+from urllib.parse import urlsplit
 from datetime import datetime, timedelta, timezone
 from typing import Tuple
 
@@ -72,129 +73,107 @@ def _detect_numeric_contradiction(
     return None
 
 
+def _event_tokens(title: str) -> set[str]:
+    stop = {
+        "about", "after", "before", "from", "into", "over", "says", "said", "will",
+        "with", "company", "shares", "stock", "market", "update", "report", "reports",
+        "india", "indian", "limited", "ltd", "the", "and", "for", "its", "this",
+        "fraud", "scam", "investigation", "inquiry", "allegation", "allegations",
+        "probe", "audit", "auditor", "raid", "cbi", "whistleblower", "siphoning",
+        "trading", "halt", "delist", "delisting", "default", "bankruptcy",
+        "insolvency", "merger", "acquisition", "takeover", "buyout",
+        "repo", "rate", "monetary", "policy", "mpc", "basis", "points",
+    }
+    return {token for token in re.findall(r"[a-z0-9]{3,}", title.lower()) if token not in stop}
+
+
+def _publisher_key(doc: EvidenceDocument) -> str:
+    if doc.url:
+        try:
+            host = urlsplit(doc.url).hostname
+            if host:
+                return host.lower().removeprefix("www.")
+        except ValueError:
+            pass
+    return re.sub(r"\s+", " ", doc.source.strip().lower())
+
+
+def _same_event(left: EvidenceDocument, right: EvidenceDocument) -> bool:
+    if left.event_category != right.event_category:
+        return False
+    a, b = _event_tokens(left.title), _event_tokens(right.title)
+    shared = a & b
+    if len(shared) < 2:
+        return False
+    return len(shared) / max(1, len(a | b)) >= 0.30
+
+
 def evaluate_quorum_graph(
     docs: list[EvidenceDocument],
     injection_logs: list[QuarantineEntry],
     snapshot: MarketSnapshot,
 ) -> Tuple[list[EvidenceDocument], list[QuarantineEntry]]:
-    """
-    Stage 4 & 5: Entity-Event Quorum Corroboration Graph.
-    - Tier 1 = 2.0, Tier 2 = 1.0, Tier 3 = 0.25.
-    - FRAUD_OR_LEGAL, M_AND_A, or Tier 3 external shocks require Quorum Score >= 2.0.
-    """
+    """Apply a conservative event-scoped quorum; unrelated stories never share corroboration."""
     accepted: list[EvidenceDocument] = []
     quarantined: list[QuarantineEntry] = list(injection_logs)
     ts = now_ist_str()
 
-    # Aggregate quorum score per EventCategory across distinct sources
-    category_quorum: dict[EventCategory, float] = {}
-    seen_sources_per_cat: dict[EventCategory, set[str]] = {}
-    for d in docs:
-        if not d.raw_text.strip():
-            continue
-        cat = classify_event_category(d.title, d.raw_text)
-        d.event_category = cat
-        src_key = d.source.strip().lower()
-        seen = seen_sources_per_cat.setdefault(cat, set())
-        if src_key not in seen:
-            seen.add(src_key)
-            category_quorum[cat] = category_quorum.get(cat, 0.0) + TIER_WEIGHT[d.source_tier]
+    usable = [d for d in docs if d.raw_text.strip()]
+    for doc in usable:
+        doc.event_category = classify_event_category(doc.title, doc.raw_text)
+
+    # Build corroboration independently for each document. A source host contributes once per event.
+    scores: dict[str, float] = {}
+    for doc in usable:
+        cluster = [other for other in usable if other is doc or _same_event(doc, other)]
+        by_source: dict[str, float] = {}
+        for member in cluster:
+            source_key = _publisher_key(member)
+            by_source[source_key] = max(by_source.get(source_key, 0.0), TIER_WEIGHT[member.source_tier])
+        scores[doc.doc_id] = round(sum(by_source.values()), 2)
 
     for doc in docs:
+        cat = doc.event_category
+        q_score = scores.get(doc.doc_id, 0.0)
         if not doc.raw_text.strip():
-            quarantined.append(
-                QuarantineEntry(
-                    doc_id=doc.doc_id,
-                    title=doc.title,
-                    source=doc.source,
-                    source_tier=doc.source_tier,
-                    event_category=doc.event_category,
-                    reason="No valid factual text remained after Stage 1/2 injection scrubbing.",
-                    matched_spans=[],
-                    action="STRIPPED_INJECTION",
-                    quorum_score=0.0,
-                    required_quorum=2.0,
-                    lr_impact="1.00 (BLOCKED)",
-                    timestamp=ts,
-                )
-            )
+            quarantined.append(QuarantineEntry(
+                doc_id=doc.doc_id, title=doc.title, source=doc.source,
+                source_tier=doc.source_tier, event_category=cat,
+                reason="No factual text remained after input screening.", matched_spans=[],
+                action="STRIPPED_INJECTION", quorum_score=0.0, required_quorum=2.0,
+                lr_impact="1.00 (BLOCKED)", timestamp=ts,
+            ))
             continue
 
         contradiction = _detect_numeric_contradiction(doc, snapshot)
         if contradiction:
-            quarantined.append(
-                QuarantineEntry(
-                    doc_id=doc.doc_id,
-                    title=doc.title,
-                    source=doc.source,
-                    source_tier=doc.source_tier,
-                    event_category=doc.event_category,
-                    reason=contradiction,
-                    matched_spans=[doc.raw_text[:180]],
-                    action="NUMERIC_CONTRADICTION",
-                    quorum_score=TIER_WEIGHT[doc.source_tier],
-                    required_quorum=2.0,
-                    lr_impact="1.00 (BLOCKED)",
-                    timestamp=ts,
-                )
-            )
+            quarantined.append(QuarantineEntry(
+                doc_id=doc.doc_id, title=doc.title, source=doc.source,
+                source_tier=doc.source_tier, event_category=cat,
+                reason=contradiction, matched_spans=[doc.raw_text[:180]],
+                action="NUMERIC_CONTRADICTION", quorum_score=q_score,
+                required_quorum=2.0, lr_impact="1.00 (BLOCKED)", timestamp=ts,
+            ))
             continue
 
-        cat = doc.event_category
-        # Tier 3 single source gets only its category quorum (0.25 if uncorroborated)
-        q_score = category_quorum.get(cat, TIER_WEIGHT[doc.source_tier])
-        req_q = (
-            2.0
-            if (cat in ("FRAUD_OR_LEGAL", "M_AND_A") or doc.source_tier == "TIER_3")
-            else 1.0
-        )
-        doc.quorum_score = round(q_score, 2)
-        doc.required_quorum = req_q
-
-        if doc.source_tier == "TIER_3" and q_score < 2.0:
-            quarantined.append(
-                QuarantineEntry(
-                    doc_id=doc.doc_id,
-                    title=doc.title,
-                    source=doc.source,
-                    source_tier=doc.source_tier,
-                    event_category=cat,
-                    reason=(
-                        f"Quorum Score {q_score:.2f} < {req_q:.1f} required for {cat}. "
-                        "Unverified single-source claim held back pending Tier 1 exchange/regulator "
-                        "or dual Tier 2 corroboration."
-                    ),
-                    matched_spans=[doc.raw_text[:200]],
-                    action="QUARANTINED_UNCORROBORATED",
-                    quorum_score=round(q_score, 2),
-                    required_quorum=req_q,
-                    lr_impact="1.00 (BLOCKED)",
-                    timestamp=ts,
-                )
-            )
+        high_impact = cat in ("FRAUD_OR_LEGAL", "M_AND_A")
+        required = 2.0 if high_impact or doc.source_tier == "TIER_3" else 1.0
+        doc.quorum_score = q_score
+        doc.required_quorum = required
+        if q_score < required:
+            quarantined.append(QuarantineEntry(
+                doc_id=doc.doc_id, title=doc.title, source=doc.source,
+                source_tier=doc.source_tier, event_category=cat,
+                reason=(
+                    f"Event-specific quorum {q_score:.2f} < {required:.1f}. "
+                    "Only distinct publisher hosts covering a sufficiently similar event title are counted; "
+                    "unrelated stories and duplicate syndications do not corroborate this item."
+                ),
+                matched_spans=[doc.raw_text[:200]],
+                action="QUARANTINED_UNCORROBORATED", quorum_score=q_score,
+                required_quorum=required, lr_impact="1.00 (BLOCKED)", timestamp=ts,
+            ))
             continue
-
-        if cat in ("FRAUD_OR_LEGAL", "M_AND_A") and q_score < 2.0:
-            quarantined.append(
-                QuarantineEntry(
-                    doc_id=doc.doc_id,
-                    title=doc.title,
-                    source=doc.source,
-                    source_tier=doc.source_tier,
-                    event_category=cat,
-                    reason=(
-                        f"Quorum Score {q_score:.2f} < 2.0 required for high-severity {cat} event."
-                    ),
-                    matched_spans=[doc.raw_text[:200]],
-                    action="QUARANTINED_UNCORROBORATED",
-                    quorum_score=round(q_score, 2),
-                    required_quorum=2.0,
-                    lr_impact="1.00 (BLOCKED)",
-                    timestamp=ts,
-                )
-            )
-            continue
-
         accepted.append(doc)
 
     return accepted, quarantined

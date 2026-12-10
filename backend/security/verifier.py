@@ -3,57 +3,50 @@ from __future__ import annotations
 import re
 from datetime import datetime, timezone, timedelta
 from typing import Tuple
+from urllib.parse import urlsplit
 
 from models import EvidenceDocument, QuarantineEntry, TrustTier
 
 IST = timezone(timedelta(hours=5, minutes=30))
 
-TIER_1_SOURCES = (
-    "nse",
-    "bse",
-    "rbi",
-    "reserve bank of india",
-    "sebi",
-    "yfinance",
-    "yahoo finance",
-    "exchange filing",
-    "corporate announcement",
-    "ministry of finance",
-    "press information bureau",
-    "pib",
-)
+TIER_1_DOMAINS = {
+    "nseindia.com", "bseindia.com", "rbi.org.in", "sebi.gov.in",
+    "pib.gov.in", "finmin.gov.in", "mca.gov.in",
+}
+TIER_2_DOMAINS = {
+    "economictimes.indiatimes.com", "livemint.com", "moneycontrol.com",
+    "business-standard.com", "reuters.com", "bloomberg.com",
+    "financialexpress.com", "cnbctv18.com", "ndtvprofit.com",
+    "thehindubusinessline.com", "pti.in",
+}
+TIER_3_DOMAINS = {
+    "t.me", "telegram.org", "whatsapp.com", "x.com", "twitter.com", "reddit.com",
+}
 
-TIER_2_SOURCES = (
-    "economic times",
-    "livemint",
-    "mint",
-    "business standard",
-    "reuters",
-    "bloomberg",
-    "moneycontrol",
-    "financial express",
-    "cnbc-tv18",
-    "cnbc",
-    "ndtv profit",
-    "pti",
-    "hindu businessline",
-)
 
-TIER_3_SOURCES = (
-    "telegram",
-    "whatsapp",
-    "twitter",
-    "x.com",
-    "reddit",
-    "anonymous",
-    "rumour",
-    "rumor",
-    "blog",
-    "forward",
-    "unverified",
-    "tip",
-    "social",
-)
+def _host_matches(host: str, domains: set[str]) -> bool:
+    return any(host == domain or host.endswith("." + domain) for domain in domains)
+
+
+def classify_source_tier(source: str, title: str = "", url: str | None = None) -> TrustTier:
+    """Classify a publisher from its URL host. A display label alone is never proof of provenance."""
+    if not url:
+        return "TIER_3"
+    try:
+        parsed = urlsplit(url.strip())
+        if parsed.scheme != "https" or not parsed.hostname or parsed.username or parsed.password:
+            return "TIER_3"
+        host = parsed.hostname.lower().rstrip(".")
+    except ValueError:
+        return "TIER_3"
+    if _host_matches(host, TIER_3_DOMAINS):
+        return "TIER_3"
+    if _host_matches(host, TIER_1_DOMAINS):
+        return "TIER_1"
+    if _host_matches(host, TIER_2_DOMAINS):
+        return "TIER_2"
+    return "TIER_3"
+
 
 HIGH_SEVERITY_RUMOUR_RE = re.compile(
     r"\b(fraud|scam|raid|ed\s+raid|cbi|arrest|bankrupt|bankruptcy|insolvency|default|delist|delisting|sebi\s+ban|whistleblower|siphoning|accounting\s+irregularit|trading\s+halt|insolvent)\b",
@@ -63,17 +56,6 @@ HIGH_SEVERITY_RUMOUR_RE = re.compile(
 
 def now_ist_str() -> str:
     return datetime.now(IST).strftime("%Y-%m-%d %H:%M:%S IST")
-
-
-def classify_source_tier(source: str, title: str = "") -> TrustTier:
-    combined = f"{source} {title}".lower()
-    if any(k in combined for k in TIER_3_SOURCES):
-        return "TIER_3"
-    if any(k in combined for k in TIER_1_SOURCES):
-        return "TIER_1"
-    if any(k in combined for k in TIER_2_SOURCES):
-        return "TIER_2"
-    return "TIER_3"
 
 
 def _extract_keywords(text: str) -> set[str]:

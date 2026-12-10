@@ -186,7 +186,7 @@ export interface MarketSnapshot {
   return_1y_pct: number;
   nifty_price: number;
   nifty_change_pct: number;
-  freshness: 'LIVE' | 'CACHED';
+  freshness: 'LIVE' | 'CACHED' | 'SYNTHETIC';
   fetched_at_ist: string;
   data_source: string;
   peers: PeerBenchmark[];
@@ -298,6 +298,7 @@ export interface MarketShockInput {
   title: string;
   source: string;
   content: string;
+  url?: string;
   shock_kind?: string;
 }
 

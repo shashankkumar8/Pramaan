@@ -201,7 +201,7 @@ class MarketSnapshot(BaseModel):
     return_1y_pct: float
     nifty_price: float
     nifty_change_pct: float
-    freshness: Literal["LIVE", "CACHED"]
+    freshness: Literal["LIVE", "CACHED", "SYNTHETIC"]
     fetched_at_ist: str
     data_source: str
     peers: list[PeerBenchmark] = Field(default_factory=list)
@@ -310,15 +310,16 @@ class TelemetryInfo(BaseModel):
 
 
 class MarketShockInput(BaseModel):
-    title: str
-    source: str
-    content: str
-    shock_kind: Optional[str] = None
+    title: str = Field(min_length=3, max_length=240)
+    source: str = Field(min_length=1, max_length=160)
+    content: str = Field(min_length=1, max_length=12_000)
+    url: Optional[str] = Field(default=None, max_length=2_000)
+    shock_kind: Optional[str] = Field(default=None, max_length=32)
 
 
 class AnalyzeRequest(BaseModel):
-    ticker: str = "HDFCBANK.NS"
-    shocks: list[MarketShockInput] = Field(default_factory=list)
+    ticker: str = Field(default="HDFCBANK.NS", min_length=1, max_length=32, pattern=r"^[A-Za-z0-9&^._=-]+$")
+    shocks: list[MarketShockInput] = Field(default_factory=list, max_length=8)
     execute_paper_trade: bool = False
     previous_probability_pct: Optional[int] = None
     previous_direction: Optional[Direction] = None

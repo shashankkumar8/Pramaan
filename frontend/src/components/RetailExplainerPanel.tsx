@@ -52,19 +52,19 @@ export const RetailExplainerPanel: React.FC<RetailExplainerPanelProps> = ({
   };
 
   return (
-    <section className="border border-[#E2DDD3] bg-white p-5">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E2DDD3] pb-3">
+    <section className="border border-[#E2E8F0] bg-white p-5">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E2E8F0] pb-3">
         <div>
-          <h2 className="font-editorial text-2xl text-[#141413]">
+          <h2 className="font-editorial text-2xl text-[#10263F]">
             First-Time Investor Plain-Language Explainer
           </h2>
-          <p className="text-xs text-[#52504B]">
+          <p className="text-xs text-[#64748B]">
             5th-grade educational briefing for {companyName} with deterministic SEBI advisory scrubbing.
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <div className="flex items-center border border-[#E2DDD3] bg-[#F7F4EE] p-0.5">
+          <div className="flex items-center border border-[#E2E8F0] bg-[#F5F7FA] p-0.5">
             {(
               [
                 { id: 'english', label: 'English' },
@@ -83,7 +83,7 @@ export const RetailExplainerPanel: React.FC<RetailExplainerPanelProps> = ({
                   setLang(t.id);
                 }}
                 className={`px-2.5 py-1 text-xs font-medium ${
-                  lang === t.id ? 'bg-[#0F172A] text-white' : 'text-[#52504B]'
+                  lang === t.id ? 'bg-[#15385A] text-white' : 'text-[#64748B]'
                 }`}
               >
                 {t.label}
@@ -94,7 +94,7 @@ export const RetailExplainerPanel: React.FC<RetailExplainerPanelProps> = ({
           <button
             type="button"
             onClick={handleToggleSpeech}
-            className="flex items-center gap-1.5 rounded-[2px] bg-[#0F172A] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#1E293B]"
+            className="flex items-center gap-1.5 rounded-[2px] bg-[#15385A] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#0E2B48]"
           >
             {speaking ? <Square className="h-3.5 w-3.5" /> : <Volume2 className="h-3.5 w-3.5" />}
             {speaking ? 'Stop Audio' : 'Listen (Audio Summary)'}
@@ -104,20 +104,20 @@ export const RetailExplainerPanel: React.FC<RetailExplainerPanelProps> = ({
 
       <div className={`mt-4 grid gap-4 ${expanded ? 'md:grid-cols-2' : 'md:grid-cols-12'}`}>
         <div className={expanded ? '' : 'md:col-span-7'}>
-          <div className="border border-[#E2DDD3] bg-[#F7F4EE] p-4">
-            <p className="text-sm leading-relaxed text-[#141413]">{activeText}</p>
+          <div className="border border-[#E2E8F0] bg-[#F5F7FA] p-4">
+            <p className="text-sm leading-relaxed text-[#10263F]">{activeText}</p>
           </div>
         </div>
 
         <div className={expanded ? '' : 'md:col-span-5'}>
-          <div className="h-full border border-[#14532D]/25 bg-[#ECFDF5]/60 p-4">
-            <div className="text-[11px] font-bold uppercase tracking-wider text-[#14532D]">
+          <div className="h-full border border-[#287A68]/25 bg-[#EFF8F3]/60 p-4">
+            <div className="text-[11px] font-bold uppercase tracking-wider text-[#287A68]">
               Why This Matters To Your ₹10,000 Learning Budget
             </div>
-            <p className="mt-1.5 text-xs leading-relaxed text-[#141413]">
+            <p className="mt-1.5 text-xs leading-relaxed text-[#10263F]">
               {explanation.rupee_10k_example}
             </p>
-            <div className="mt-3 flex items-center gap-1.5 text-[11px] font-medium text-[#14532D]">
+            <div className="mt-3 flex items-center gap-1.5 text-[11px] font-medium text-[#287A68]">
               <ShieldCheck className="h-3.5 w-3.5" />
               Compliance Scrubber Active ({explanation.compliance_rewrites} prohibited phrases rewritten)
             </div>

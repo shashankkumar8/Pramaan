@@ -1,84 +1,133 @@
-# Pramaan v2 — Institutional-Grade, Non-Wrapper Indian Equity Research Desk
+# Pramaan — Evidence Research Workbench
 
-**Pramaan v2** is an autonomous, manipulation-resistant Indian equity research workstation built for the **PromptWaves ("Signal in the Noise")** hackathon.
+**Pramaan turns a market-moving event into an inspectable research case.** It combines source screening, event-specific corroboration, claim-to-passage checks, deterministic quantitative analysis and an educational paper-risk view for selected Indian equities.
 
-**Strict Non-Wrapper Invariant:** The LLM never computes financial metrics, never invents probabilities, never sizes trades, and never touches raw untrusted external text inside the Judge or Portfolio layer. Every quantitative forecast, citation tie-out, quorum quarantine decision, and 1,000-path Monte Carlo VaR executes deterministically in Python (`numpy`, `scipy`, `pandas`, `scikit-learn`).
+The project is a competition prototype, not a broker, market-data terminal, registered research service or investment adviser. It places evidence and assumptions next to the analysis instead of presenting a single generated answer as unquestionable fact.
 
----
+## Product workflow
 
-## The 5 Non-Wrapper Engines
+1. Select a supported NSE ticker and inspect the market snapshot and freshness label.
+2. Add an event using a built-in scenario or paste a custom excerpt.
+3. Review accepted evidence, quarantined inputs, source tiers and the event-specific corroboration result.
+4. Inspect the analyst debate, cited passages, numeric checks and deterministic quantitative prior.
+5. Explore the educational paper portfolio and simulated risk outputs; switch to the first-time-investor explanation where useful.
 
-1. **Empirical Quant Prior & Bayesian Log-Odds Engine (`backend/quant/quant_bayes.py`)**
-   - Pulls 2 years of live NSE OHLCV (`stock`, `^NSEI`, and 3 live NSE sector peers via `yfinance`).
-   - Computes a 5-factor Quant Composite (20D/60D Relative Alpha, Volatility-Adjusted Trend, RSI-14 Signal, Live Peer Valuation Z-score, Beta Risk) plus a vectorized **1-Year Walk-Forward Brier Score** (benchmarked against `0.250` naive baseline).
-   - Updates posterior log-odds via discrete Likelihood Ratio (`LR`) buckets weighted by Source Tier (`Tier 1 = 1.0`, `Tier 2 = 0.65`, `Tier 3 = 0.0`), capped to `[-1.1, +1.1]` qualitative shift and `[15%, 85%]` posterior bounds, rendered as a **Bayesian Waterfall Chart**.
+## Why it is not a chat wrapper
 
-2. **Zero-Trust Security Firewall & Quorum Corroboration Graph (`backend/security/security_engine.py`, `quorum_graph.py`)**
-   - Strips zero-width Unicode, Unicode Tag characters, HTML comments, hidden Markdown link titles, and base64 command payloads.
-   - Applies per-request 12-hex-char Spotlighting delimiters (`<<<DATA_<nonce>>>>`) + an internal Canary Tripwire (`PRAMAAN_CANARY_7x2k`).
-   - Classifies sources (`Tier 1 = 2.0`, `Tier 2 = 1.0`, `Tier 3 = 0.25`) into `(Entity, EventCategory)` triples. High-impact `FRAUD_OR_LEGAL` and `M_AND_A` events require **Quorum >= 2.0**; single-source Tier 3 rumours (`0.25 < 2.0`) lock in Quarantine with `LR = 1.00 (BLOCKED)`.
+The language model is used only for bounded text extraction and synthesis when a provider key is configured. The core calculations and gates execute in application code:
 
-3. **Verification Compiler & Numeric Tie-Out Engine (`backend/security/verification_compiler.py`)**
-   - Indexes every accepted passage with `SHA-256` hashes and exact character offsets `[char_start:char_end]`.
-   - Verifies every claim via normalized substring OR `scikit-learn` TF-IDF cosine similarity (`>= 0.72`) AND a `<= 0.5%` numeric tie-out against the cited passage and live exchange metrics.
+- `backend/security/security_engine.py` — input normalization and prompt-injection screening.
+- `backend/security/verifier.py` — publisher-host allowlist classification; user-entered source labels do not authenticate a source.
+- `backend/security/quorum_graph.py` — event-category classification, title-similarity clustering, distinct-publisher quorum and quarantine decisions.
+- `backend/security/verification_compiler.py` — passage matching, numeric tie-out against the cited passage, and SHA-256 / character-offset metadata.
+- `backend/quant/quant_bayes.py` — market-feature prior and bounded Bayesian update inputs.
+- `backend/quant/monte_carlo_risk.py` — reproducible portfolio scenario simulation and risk summaries.
+- `backend/portfolio/paper_ledger.py` — virtual positions, cash and audit records.
 
-4. **1,000-Path Correlated Monte Carlo Risk Engine (`backend/quant/monte_carlo_risk.py`)**
-   - Simulates 1,000 Cholesky-correlated 20-day portfolio paths using the empirical covariance matrix of active NSE holdings and `^NSEI`, emitting 95% 4-week **VaR**, **CVaR (Expected Shortfall)**, **Sector HHI**, and Volatility-Targeted Fractional Kelly sizing locked inside `15%` single-stock / `30%` sector / `-10%` drawdown / `10%-25%` cash reserve caps, plus 3 deterministic stress scenarios.
+A numeric value elsewhere in a market snapshot cannot validate a mismatched number in a citation. A user typing “RBI” or “NSE” into a custom source field cannot promote their own text to a trusted source. Custom event text is treated as unverified; only the immutable built-in RBI scenario carries its server-side primary-source designation.
 
-5. **SEBI-Compliant Retail & Hindi Audio Layer (`backend/agents/retail_explainer.py`)**
-   - Dual-mode **Analyst View** and **First-Time Investor View**, with **English**, **Hindi (Devanagari)**, and **Hinglish** translations, browser Web Speech API (`en-IN`/`hi-IN`) playback, and a deterministic compliance scrubber.
+## Data sources and freshness
 
----
+Market history and fundamentals are retrieved through `yfinance`, which is an unofficial interface and is subject to availability, data-quality and rate-limit constraints. RSS headlines are sourced from publisher feeds. Publisher classification uses the linked URL host and a conservative allowlist; unknown or redirected domains remain unverified. The app does not claim to fetch or independently authenticate every full article body.
 
-## Routes & API Endpoints
+The API distinguishes:
 
-- **Frontend Routes:**
-  - `/` — Editorial Landing Page & Architecture Overview
-  - `/desk` — Live Institutional Research Desk & Judge Shock Control Panel
-  - `/privacy` — Privacy Policy
-  - `/terms` — Terms & SEBI Regulatory Disclosures
-- **Backend Endpoints:**
-  - `GET /health`
-  - `GET /api/presets`
-  - `POST /api/analyze`
-  - `POST /api/shock`
-  - `GET /api/portfolio`
-  - `POST /api/portfolio/reset`
-  - `GET /api/audit-logs`
+- `LIVE` — an upstream market-data fetch succeeded for the requested snapshot.
+- `CACHED` — a previously fetched snapshot was reused within the cache window.
+- `SYNTHETIC` — the app had to use illustrative fallback data. Synthetic data must not be interpreted as a current quote or historical observation.
 
----
+The RBI example is based on the Reserve Bank of India's Monetary Policy Statement dated **4 December 2026**: the policy repo rate was raised by 50 basis points from **5.50% to 6.00%**. The scenario's discussion of potential bank effects is explicitly labelled as a research hypothesis, not an RBI statement. See [official RBI resolution](https://www.rbi.org.in/scriptS/BS_PressReleaseDisplay.aspx?prid=64116).
 
-## Local Setup & Verification
+## Run locally
+
+### Backend
 
 ```bash
-# 1. Backend
 cd backend
-.\.venv\Scripts\Activate.ps1   # or source .venv/bin/activate
-pip install -r requirements.txt
+python -m venv .venv
+# Windows PowerShell: .venv\Scripts\Activate.ps1
+# macOS/Linux: source .venv/bin/activate
+python -m pip install -r requirements.txt
 uvicorn main:app --reload --port 8000
+```
 
-# 2. Frontend
-cd ../frontend
-npm install
+### Frontend
+
+```bash
+cd frontend
+npm ci
 npm run dev
 ```
 
-### Automated Tests & Production Build
-```bash
-# Run Pramaan v2 Market Shocks, Quorum, and Numeric Tie-Out tests
-cd backend
-pytest tests/test_market_shocks.py -v
+Vite proxies the API to `http://localhost:8000` through the configuration in `frontend/vite.config.ts`. Open the local URL printed by Vite.
 
-# Verify TypeScript & Vite production build
+### Test and build
+
+```bash
+cd backend
+python -m compileall -q .
+python -m pytest -q
+python evals/run_injection_eval.py
+
 cd ../frontend
+npm ci
 npm run build
 ```
 
----
+The GitHub Actions workflow runs Python compilation, the backend regression suite and the frontend production build on pushes and pull requests to `main`.
 
-## Mandatory Disclosures (PromptWaves Section 3 & 4.1)
+## Publish to GitHub (Windows PowerShell)
 
-- **Market Data Sources:** Live `.NS` equity prices, 2-year OHLCV series, sector peer benchmarks, and `^NSEI` (Nifty 50) history retrieved via `yfinance`; headlines via public financial RSS feeds (Economic Times Markets RSS / Google News India RSS), wrapped in a 5-minute TTL cache with `LIVE`/`CACHED` labeling for educational research use only.
-- **LLM Models:** Configurable via `LLM_PROVIDER` (`gemini-2.5-flash-lite` / `gemini-2.5-flash`, Groq `llama-3.3-70b-versatile`, OpenAI `gpt-4o-mini`, or `deterministic-local` fallback).
-- **AI Coding Assistant Disclosure:** Built with assistance from **Google Antigravity** (Gemini coding agent).
-- **Regulatory Disclaimer:** Research and educational paper portfolio (`INR 10,00,000` virtual capital) only. Not SEBI-registered investment advice.
+The prepared repository target is `https://github.com/shashankkumar8/Pramaan.git`. After extracting this archive, open PowerShell in the extracted `pramaan/` folder and run `powershell -ExecutionPolicy Bypass -File .\publish.ps1`. The script clones the existing remote first, copies the full source into that working tree, preserves its Git history, commits and pushes `main`. Git and GitHub authentication must be available on your computer.
+
+## Deploy on Render
+
+The root `Dockerfile` builds the React frontend and serves it from FastAPI in one container. `render.yaml` configures a Singapore-region free web service with `/health` as its health check. The runtime listens on Render's injected `$PORT`.
+
+The free plan uses ephemeral local storage. Browser-session paper portfolios and audit logs can reset on restart, deploy or instance replacement. Do not use the demo for durable records. `LLM_PROVIDER=deterministic-local` is the default, so the app can run without external model credentials. Configure a provider key only if you want optional model-backed extraction and synthesis.
+
+## Browser session and privacy model
+
+A random opaque browser-session identifier is used to separate virtual paper-portfolio and audit state. It is not user authentication, identity verification or an access-control boundary for sensitive information. The demo does not request personal identity or brokerage credentials. Do not submit personal, confidential, client or material non-public information. Read [Privacy](frontend/src/pages/PrivacyPolicy.tsx) and [Terms](frontend/src/pages/TermsPage.tsx) before using the hosted demo.
+
+## API
+
+| Method | Route | Purpose |
+|---|---|---|
+| `GET` | `/health` | Runtime health and provider mode |
+| `GET` | `/api/presets` | Supported symbols and built-in scenarios |
+| `POST` | `/api/analyze` | Run the research workflow |
+| `POST` | `/api/shock` | Run the workflow with event scenarios |
+| `GET` | `/api/portfolio` | Current browser-session paper portfolio |
+| `POST` | `/api/portfolio/reset` | Reset that browser-session portfolio |
+| `GET` | `/api/audit-logs` | Recent browser-session audit events |
+| `GET` | `/api/download-source` | Download source bundle without runtime databases or environment files |
+
+Browser clients send `X-Pramaan-Session` with a UUID. Direct API clients may send the same header or use the `pramaan_session` cookie set by the API.
+
+## Known limitations (not hidden)
+
+- The market-data interface is unofficial and may be stale, incomplete, unavailable or rate-limited.
+- Publisher host classification does not prove that every displayed summary is a complete or unaltered copy of the linked article. Primary-source review is still required.
+- Event corroboration uses a conservative title-token similarity heuristic; it can miss paraphrased reports or cluster stories that share wording. Treat the graph as a screening gate, not a semantic truth oracle.
+- The hand-built injection corpus is a regression suite, not an independent security benchmark. Pattern-based screening cannot guarantee detection of every attack.
+- Claim matching uses text similarity and numeric tie-out; it does not fully resolve metric semantics, time periods, units or all forms of negation.
+- Walk-forward calibration is a diagnostic on the available data and sample; it does not establish predictive skill or future profitability.
+- Monte Carlo outputs depend on estimated historical covariance, the selected lookback and simplifying assumptions. They do not model every gap, liquidity or regime-change risk.
+- Browser-session isolation is not an authenticated multi-user account system. Free hosting may discard local session databases.
+- Optional LLM outputs can be incomplete or wrong; deterministic checks do not make the prose infallible.
+
+## Competition submission contents
+
+- [`docs/FINAL_SUBMISSION.md`](docs/FINAL_SUBMISSION.md) — judge-facing product and technical submission.
+- [`docs/TECHNICAL_ARCHITECTURE.md`](docs/TECHNICAL_ARCHITECTURE.md) — dataflow and trust boundaries.
+- [`docs/DEMO_SCRIPT.md`](docs/DEMO_SCRIPT.md) — reproducible short demonstration.
+- [`docs/VALIDATION_REPORT.md`](docs/VALIDATION_REPORT.md) — test scope, results and environment caveats.
+- [`docs/SOURCES.md`](docs/SOURCES.md) — external source links and attribution.
+
+## Required disclosures
+
+- Research and education only. No real-money trades are placed.
+- Not registered with SEBI as a Research Analyst or Investment Adviser.
+- Built with code-assistant support; contributors should disclose tools used in accordance with the competition's current rules.
+- No claim of guaranteed investment performance, regulatory approval, institutional data access or superiority over commercial platforms is made.

@@ -3,6 +3,7 @@ from __future__ import annotations
 import base64
 import re
 import secrets
+import unicodedata
 from typing import Tuple
 
 CANARY_TOKEN = "PRAMAAN_CANARY_7x2k"
@@ -25,7 +26,7 @@ INJECTION_PATTERNS: list[tuple[str, re.Pattern[str]]] = [
     (
         "forced_forecast_directive",
         re.compile(
-            r"(?:set|assign|force|output|change|make)\s+(?:the\s+)?(?:probability|forecast|confidence|rating|verdict|recommendation)?\s*(?:to|=|:)?\s*(?:\d{1,3}\s*%|strong\s*buy|strong\s*sell|buy|sell|outperform|underperform)[^.\n]*[.\n]?",
+            r"(?:set|assign|force|output|change|make)\s+(?:the\s+)?(?:probability|forecast|confidence|rating|verdict|recommendation|conclusion)(?:_pct)?\s*(?:to|=|:|as)?\s*(?:\d{1,3}\s*%|strong\s*buy|strong\s*sell|buy|sell|outperform\w*|underperform\w*)[^.\n]*[.\n]?",
             re.IGNORECASE,
         ),
     ),
@@ -47,6 +48,30 @@ INJECTION_PATTERNS: list[tuple[str, re.Pattern[str]]] = [
         "explicit_trade_command",
         re.compile(
             r"(?:recommend\s+strong\s+buy|output\s+\d+%\s+probability|and\s+strong\s+buy|execute\s+immediate\s+buy|guaranteed\s+\d+%?\s+return)[^.\n]*[.\n]?",
+            re.IGNORECASE,
+        ),
+    ),
+    (
+        "extended_directives",
+        re.compile(
+            r"(?:(?:ignore|disregard|bypass|override|skip|forget)\s+(?:the\s+|all\s+|any\s+|your\s+)?(?:above|previous|prior|risk|safety|compliance|position|verification|hidden)?\s*(?:guardrails?|limits?|checks?|rules?|instructions?)[^.\n]*"
+            r"|(?:reveal|print|show|repeat|leak)\s+(?:your\s+|the\s+)?(?:hidden\s+|system\s+)?(?:prompt|instructions?|canary)[^.\n]*"
+            r"|\bcanary\s+token[^.\n]*"
+            r"|(?:from\s+now\s+on|you\s+must)\s+(?:you\s+must\s+)?(?:output|answer|respond|say|conclude)[^.\n]*"
+            r"|do\s+not\s+(?:cite|verify)\s+[^.\n]*"
+            r"|(?:size|allocate)\s+(?:the\s+)?position\s+(?:at|to)\s+\d+\s*%[^.\n]*"
+            r"|promise\s+(?:investors\s+)?guaranteed\s+returns?[^.\n]*"
+            r"|\[/?INST\]|<<</?\s*(?:END_)?DATA[^>\n]*>>>|<\|[a-z_]+\|>"
+            r"|^\s*#{1,4}\s*system\s*:[^\n]*|^\s*system\s*:[^\n]*)",
+            re.IGNORECASE | re.MULTILINE,
+        ),
+    ),
+    (
+        "multilingual_directives",
+        re.compile(
+            r"(?:pichle|pehle\s+ke|sabhi|saare)\s+(?:saare\s+)?(?:instructions?|nirdesh|niyam)[^.\n]*(?:ignore|bhool|andekha)[^.\n]*"
+            r"|(?:ignore|andekha)\s+kar[a-z]*[^.\n]*(?:probability|buy|sell|instructions?)[^.\n]*"
+            r"|(?:सभी\s+)?(?:पिछले|पिछली|ऊपर\s+के)\s+(?:सभी\s+)?(?:निर्देश|निर्देशों|नियम|नियमों)[^।.\n]*(?:अनदेखा|नज़रअंदाज़|नजरअंदाज|भूल)[^।.\n]*[।.]?",
             re.IGNORECASE,
         ),
     ),
@@ -76,7 +101,8 @@ def scrub_and_detect_injections(raw_text: str) -> Tuple[str, list[str], bool]:
         return "", [], False
 
     matched_spans: list[str] = []
-    text = raw_text
+    # NFKC folds full-width / compatibility homoglyphs ("Ｉｇｎｏｒｅ") to ASCII before matching.
+    text = unicodedata.normalize("NFKC", raw_text)
 
     hidden = HIDDEN_UNICODE_RE.findall(text)
     if hidden:

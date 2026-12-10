@@ -3,15 +3,13 @@ services:
     name: pramaan
     runtime: docker
     plan: free
+    region: singapore
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
     healthCheckPath: /health
+    autoDeployTrigger: commit
     envVars:
       - key: LLM_PROVIDER
-        value: auto
-      - key: GEMINI_API_KEY
-        sync: false
-      - key: GROQ_API_KEY
-        sync: false
-      - key: OPENAI_API_KEY
-        sync: false
-      - key: CORS_ORIGINS
-        value: "*"
+        value: deterministic-local
+      - key: PRAMAAN_DB_PATH
+        value: /tmp/pramaan/default.db

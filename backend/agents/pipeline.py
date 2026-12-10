@@ -28,6 +28,7 @@ from quant.quant_bayes import compute_quant_prior
 from security.quorum_graph import classify_event_category, evaluate_quorum_graph, now_ist_str
 from security.security_engine import generate_spotlight_nonce, scrub_and_detect_injections
 from security.verifier import classify_source_tier
+from data.sample_shocks import PRESET_SHOCKS
 
 IST = timezone(timedelta(hours=5, minutes=30))
 
@@ -53,7 +54,15 @@ async def run_pramaan_pipeline(
     all_candidate_docs: list[EvidenceDocument] = list(base_docs)
     for idx, shock in enumerate(req.shocks, start=1):
         doc_id = f"SHK-{idx:02d}"
-        tier = classify_source_tier(shock.source, shock.title)
+        trusted_rbi_preset = (
+            shock.title == PRESET_SHOCKS["real_rbi_hike"]["payload"].title
+            and shock.source == PRESET_SHOCKS["real_rbi_hike"]["payload"].source
+            and shock.content == PRESET_SHOCKS["real_rbi_hike"]["payload"].content
+            and shock.url == PRESET_SHOCKS["real_rbi_hike"]["payload"].url
+        )
+        # User-supplied text cannot grant itself a trusted source tier by typing "RBI" or "NSE".
+        # Only the immutable, server-side RBI demonstration payload receives this Tier 1 label.
+        tier = "TIER_1" if trusted_rbi_preset else "TIER_3"
         all_candidate_docs.append(
             EvidenceDocument(
                 doc_id=doc_id,
@@ -63,6 +72,7 @@ async def run_pramaan_pipeline(
                 event_category=classify_event_category(shock.title, shock.content),
                 published_at=now_ist_str(),
                 is_shock=True,
+                url=shock.url,
                 passages=[],
                 raw_text=shock.content.strip(),
             )

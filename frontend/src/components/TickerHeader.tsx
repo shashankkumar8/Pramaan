@@ -33,8 +33,8 @@ export const TickerHeader: React.FC<TickerHeaderProps> = ({
   };
 
   return (
-    <header className="border-b border-[#E2DDD3] bg-white">
-      <div className="border-b border-[#E2DDD3] bg-[#0F172A] px-4 py-1.5 text-[11px] tracking-wide text-[#F7F4EE]">
+    <header className="border-b border-[#E2E8F0] bg-white">
+      <div className="border-b border-[#E2E8F0] bg-[#15385A] px-4 py-1.5 text-[11px] tracking-wide text-[#F5F7FA]">
         <div className="mx-auto flex max-w-[1480px] flex-wrap items-center justify-between gap-2">
           <span className="font-medium">
             EDUCATIONAL PAPER PORTFOLIO RESEARCH DESK ONLY. NOT SEBI-REGISTERED INVESTMENT ADVICE. NO REAL MONEY IS TRADED.
@@ -50,61 +50,63 @@ export const TickerHeader: React.FC<TickerHeaderProps> = ({
           <div className="flex items-center gap-3">
             <Link
               to="/"
-              className="inline-flex items-center gap-1 rounded-[2px] border border-[#E2DDD3] bg-[#F7F4EE] px-2 py-1 text-[11px] font-medium text-[#52504B] hover:border-[#0F172A] hover:text-[#141413]"
+              className="inline-flex items-center gap-1 rounded-[2px] border border-[#E2E8F0] bg-[#F5F7FA] px-2 py-1 text-[11px] font-medium text-[#64748B] hover:border-[#15385A] hover:text-[#10263F]"
             >
               <ArrowLeft className="h-3 w-3" />
               Overview
             </Link>
             <div className="flex items-center gap-2">
-              <ShieldCheck className="h-5 w-5 text-[#14532D]" />
-              <span className="font-editorial text-3xl tracking-tight text-[#141413]">
+              <ShieldCheck className="h-5 w-5 text-[#287A68]" />
+              <span className="font-editorial text-3xl tracking-tight text-[#10263F]">
                 Pramaan
               </span>
             </div>
-            <span className="hidden border-l border-[#E2DDD3] pl-3 text-[11px] font-semibold uppercase tracking-[0.12em] text-[#52504B] xl:inline">
+            <span className="hidden border-l border-[#E2E8F0] pl-3 text-[11px] font-semibold uppercase tracking-[0.12em] text-[#64748B] xl:inline">
               Evidence-Locked Indian Equity Research Desk
             </span>
           </div>
 
           {market && (
-            <div className="flex flex-wrap items-center gap-4 border border-[#E2DDD3] bg-[#F7F4EE] px-3 py-1.5">
+            <div className="flex flex-wrap items-center gap-4 border border-[#E2E8F0] bg-[#F5F7FA] px-3 py-1.5">
               <div>
-                <div className="text-[10px] font-semibold uppercase tracking-wider text-[#52504B]">
+                <div className="text-[10px] font-semibold uppercase tracking-wider text-[#64748B]">
                   {market.ticker}
                 </div>
-                <div className="font-mono-num flex items-baseline gap-2 text-sm font-semibold text-[#141413]">
+                <div className="font-mono-num flex items-baseline gap-2 text-sm font-semibold text-[#10263F]">
                   <span>₹{market.current_price.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</span>
-                  <span className={market.change_pct >= 0 ? 'text-[#14532D]' : 'text-[#991B1B]'}>
+                  <span className={market.change_pct >= 0 ? 'text-[#287A68]' : 'text-[#991B1B]'}>
                     {market.change_pct >= 0 ? '+' : ''}
                     {market.change_pct.toFixed(2)}%
                   </span>
                 </div>
               </div>
 
-              <div className="h-7 w-px bg-[#E2DDD3]" />
+              <div className="h-7 w-px bg-[#E2E8F0]" />
 
               <div>
-                <div className="text-[10px] font-semibold uppercase tracking-wider text-[#52504B]">
+                <div className="text-[10px] font-semibold uppercase tracking-wider text-[#64748B]">
                   NIFTY 50 (^NSEI)
                 </div>
-                <div className="font-mono-num flex items-baseline gap-2 text-xs font-medium text-[#141413]">
+                <div className="font-mono-num flex items-baseline gap-2 text-xs font-medium text-[#10263F]">
                   <span>{market.nifty_price.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</span>
-                  <span className={market.nifty_change_pct >= 0 ? 'text-[#14532D]' : 'text-[#991B1B]'}>
+                  <span className={market.nifty_change_pct >= 0 ? 'text-[#287A68]' : 'text-[#991B1B]'}>
                     {market.nifty_change_pct >= 0 ? '+' : ''}
                     {market.nifty_change_pct.toFixed(2)}%
                   </span>
                 </div>
               </div>
 
-              <div className="h-7 w-px bg-[#E2DDD3]" />
+              <div className="h-7 w-px bg-[#E2E8F0]" />
 
               <div className="flex items-center gap-1.5">
-                <Activity className="h-3.5 w-3.5 text-[#52504B]" />
+                <Activity className="h-3.5 w-3.5 text-[#64748B]" />
                 <span
                   className={`font-mono-num px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider ${
                     market.freshness === 'LIVE'
-                      ? 'bg-[#ECFDF5] text-[#14532D]'
-                      : 'bg-[#FFFBEB] text-[#92400E]'
+                      ? 'bg-[#EFF8F3] text-[#287A68]'
+                      : market.freshness === 'SYNTHETIC'
+                        ? 'bg-[#FEF2F2] text-[#991B1B] ring-1 ring-[#991B1B]'
+                        : 'bg-[#FFFBEB] text-[#8B5B1B]'
                   }`}
                 >
                   {market.freshness} | {market.fetched_at_ist}
@@ -113,14 +115,14 @@ export const TickerHeader: React.FC<TickerHeaderProps> = ({
             </div>
           )}
 
-          <div className="flex items-center border border-[#E2DDD3] bg-[#F7F4EE] p-0.5">
+          <div className="flex items-center border border-[#E2E8F0] bg-[#F5F7FA] p-0.5">
             <button
               type="button"
               onClick={() => onChangeViewMode('analyst')}
               className={`flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium transition-colors ${
                 viewMode === 'analyst'
-                  ? 'bg-[#0F172A] text-white'
-                  : 'text-[#52504B] hover:text-[#141413]'
+                  ? 'bg-[#15385A] text-white'
+                  : 'text-[#64748B] hover:text-[#10263F]'
               }`}
             >
               <LineChart className="h-3.5 w-3.5" />
@@ -131,8 +133,8 @@ export const TickerHeader: React.FC<TickerHeaderProps> = ({
               onClick={() => onChangeViewMode('retail')}
               className={`flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium transition-colors ${
                 viewMode === 'retail'
-                  ? 'bg-[#0F172A] text-white'
-                  : 'text-[#52504B] hover:text-[#141413]'
+                  ? 'bg-[#15385A] text-white'
+                  : 'text-[#64748B] hover:text-[#10263F]'
               }`}
             >
               <UserCheck className="h-3.5 w-3.5" />
@@ -141,9 +143,9 @@ export const TickerHeader: React.FC<TickerHeaderProps> = ({
           </div>
         </div>
 
-        <div className="mt-3 flex flex-wrap items-center justify-between gap-3 border-t border-[#E2DDD3] pt-2.5">
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-3 border-t border-[#E2E8F0] pt-2.5">
           <div className="flex flex-wrap items-center gap-1.5">
-            <span className="mr-1 text-[11px] font-semibold uppercase tracking-wider text-[#52504B]">
+            <span className="mr-1 text-[11px] font-semibold uppercase tracking-wider text-[#64748B]">
               NSE Desk:
             </span>
             {tickers.map((t) => {
@@ -156,8 +158,8 @@ export const TickerHeader: React.FC<TickerHeaderProps> = ({
                   onClick={() => onSelectTicker(t.ticker)}
                   className={`font-mono-num rounded-[2px] border px-2.5 py-1 text-xs font-medium transition-colors ${
                     active
-                      ? 'border-[#0F172A] bg-[#0F172A] text-white'
-                      : 'border-[#E2DDD3] bg-white text-[#141413] hover:border-[#0F172A]'
+                      ? 'border-[#15385A] bg-[#15385A] text-white'
+                      : 'border-[#E2E8F0] bg-white text-[#10263F] hover:border-[#15385A]'
                   } disabled:opacity-60`}
                 >
                   {t.ticker.replace('.NS', '')}
@@ -168,19 +170,19 @@ export const TickerHeader: React.FC<TickerHeaderProps> = ({
 
           <form onSubmit={handleCustomSubmit} className="flex items-center gap-1.5">
             <div className="relative">
-              <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#52504B]" />
+              <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#64748B]" />
               <input
                 type="text"
                 value={customInput}
                 onChange={(e) => setCustomInput(e.target.value)}
                 placeholder="Any NSE ticker (e.g. SBIN)"
-                className="font-mono-num w-52 rounded-[2px] border border-[#E2DDD3] bg-[#F7F4EE] py-1 pl-8 pr-2.5 text-xs text-[#141413] placeholder:text-[#52504B]/70 focus:border-[#0F172A] focus:bg-white focus:outline-none"
+                className="font-mono-num w-52 rounded-[2px] border border-[#E2E8F0] bg-[#F5F7FA] py-1 pl-8 pr-2.5 text-xs text-[#10263F] placeholder:text-[#64748B]/70 focus:border-[#15385A] focus:bg-white focus:outline-none"
               />
             </div>
             <button
               type="submit"
               disabled={loading || !customInput.trim()}
-              className="rounded-[2px] bg-[#0F172A] px-3 py-1 text-xs font-medium text-white hover:bg-[#1E293B] disabled:opacity-50"
+              className="rounded-[2px] bg-[#15385A] px-3 py-1 text-xs font-medium text-white hover:bg-[#0E2B48] disabled:opacity-50"
             >
               Load
             </button>
